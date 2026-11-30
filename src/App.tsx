@@ -1,9 +1,58 @@
+import { useMemo, useState } from "react";
+import { Icon } from "./components/Icon";
+import { BottomNav, TopBar } from "./components/Shell";
+import { NAV_ITEMS } from "./data";
+
 function App() {
+  const [screen, setScreen] = useState("overview");
+  const screenLabel = useMemo(
+    () =>
+      screen === "tasks"
+        ? "My tasks"
+        : NAV_ITEMS.find((item) => item.id === screen)?.label,
+    [screen],
+  );
+
+  const goTo = (next: string) => {
+    setScreen(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <main>
-      <h1>QuickChange</h1>
-      <p>Costume change coordinator, coming together.</p>
-    </main>
+    <div className="preview-viewport">
+      <div className="app-shell">
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
+        <TopBar onTasks={() => goTo("tasks")} />
+        <div className="desktop-rail">
+          <p>Tonight</p>
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              className={screen === item.id ? "active" : ""}
+              onClick={() => goTo(item.id)}
+            >
+              <Icon name={item.icon} size={18} />
+              {item.label}
+            </button>
+          ))}
+          <button
+            className={screen === "tasks" ? "active" : ""}
+            onClick={() => goTo("tasks")}
+          >
+            <Icon name="user" size={18} />
+            My tasks
+          </button>
+        </div>
+        <div id="main-content" aria-label={screenLabel}>
+          <main className="page">
+            <p className="eyebrow">QuickChange</p>
+          </main>
+        </div>
+        <BottomNav screen={screen} setScreen={goTo} />
+      </div>
+    </div>
   );
 }
 

@@ -1,0 +1,44 @@
+/* Bottom navigation and desktop rail */
+.bottom-nav {
+  z-index: 30;
+  border-top: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  height: 74px;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #f8f8f4f5;
+  grid-template-columns: repeat(4, 1fr);
+  display: grid;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+.bottom-nav button {
+  color: #858d89;
+  background: 0 0;
+  border: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font-size: 8px;
+  display: flex;
+}
+.bottom-nav button.active {
+  color: var(--green);
+  font-weight: 700;
+}
+.nav-icon {
+  border-radius: 9px;
+  place-items: center;
+  min-width: 34px;
+  height: 25px;
+  display: grid;
+}
+.bottom-nav button.active .nav-icon {
+  background: var(--mint);
+}
+.desktop-rail {
+  display: none;
+}
