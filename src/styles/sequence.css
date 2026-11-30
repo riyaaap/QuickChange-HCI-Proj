@@ -71,3 +71,367 @@
 .add-task-button span {
   font: 500 15px/1 DM Mono;
 }
+.timeline-head {
+  color: #8b9490;
+  justify-content: space-between;
+  margin-left: 84px;
+  padding: 0 2px 6px;
+  font: 400 7px DM Mono;
+  display: flex;
+}
+.lanes {
+  border-top: 1px solid var(--line);
+}
+.lane {
+  border-bottom: 1px solid var(--line);
+  grid-template-columns: 76px 1fr;
+  min-height: 88px;
+  display: grid;
+}
+.lane-person {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 12px 5px 8px 0;
+  display: flex;
+}
+.lane-person .avatar {
+  width: 29px;
+  height: 29px;
+}
+.lane-person span:not(.avatar) {
+  flex-direction: column;
+  display: flex;
+}
+.lane-person b {
+  font-size: 9px;
+}
+.lane-person small {
+  color: var(--muted);
+  font-size: 7px;
+}
+.lane-track {
+  border-left: 1px solid var(--line);
+  background-image: linear-gradient(
+    90deg,
+    #0000 24.7%,
+    #e7eae7 25%,
+    #0000 25.3% 49.7%,
+    #e7eae7 50%,
+    #0000 50.3% 74.7%,
+    #e7eae7 75%,
+    #0000 75.3%
+  );
+  min-height: 88px;
+  position: relative;
+}
+.task {
+  text-align: left;
+  height: 56px;
+  color: var(--ink);
+  border: 1px solid;
+  border-radius: 8px;
+  flex-direction: column;
+  padding: 7px;
+  display: flex;
+  position: absolute;
+  top: 10px;
+  overflow: hidden;
+}
+.dynamic-task {
+  height: 42px;
+  padding: 5px 6px;
+  transition:
+    left 0.22s,
+    top 0.22s,
+    width 0.22s,
+    background-color 0.22s;
+}
+.dynamic-task b {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.task b {
+  white-space: nowrap;
+  font-size: 8px;
+}
+.task small {
+  opacity: 0.7;
+  margin-top: 2px;
+  font-size: 6px;
+}
+.task em {
+  margin-top: auto;
+  font: 400 7px DM Mono;
+}
+.task-maya {
+  background: #f0e5ec;
+  border-color: #c5a9ba;
+}
+.task-sam {
+  background: #e5eef2;
+  border-color: #a9c0cb;
+}
+.task-helper {
+  background: #f2eacb;
+  border-color: #d1ba6f;
+}
+.task-conflict {
+  background: #f2dcd8;
+  border-color: #b7625f;
+  box-shadow: inset 0 -3px #b7625f;
+}
+.task.revised:after {
+  content: "NEW";
+  color: #7a4968;
+  font: 500 5px DM Mono;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+.boots {
+  width: 29%;
+  left: 1%;
+}
+.shoes {
+  width: 23%;
+  left: 76%;
+}
+.dress {
+  width: 34%;
+  left: 40%;
+}
+.fasten {
+  width: 31%;
+  top: 22px;
+  left: 67%;
+}
+.helper {
+  width: 36%;
+  left: 59%;
+}
+.busy-block {
+  color: #5f6663;
+  background: repeating-linear-gradient(
+    135deg,
+    #e6e6e1,
+    #e6e6e1 4px,
+    #f4f4f0 4px 8px
+  );
+  border-left: 2px solid #818986;
+  width: 40%;
+  height: 40px;
+  padding: 7px;
+  font-size: 7px;
+  position: absolute;
+  top: 10px;
+  left: 0;
+}
+.busy-block span {
+  margin-top: 3px;
+  font-size: 6px;
+  display: block;
+}
+.available-block {
+  color: #8c8977;
+  border-top: 1px dashed #b9b8a9;
+  padding-top: 5px;
+  font-size: 7px;
+  position: absolute;
+  top: 25px;
+  left: 2%;
+  right: 8%;
+}
+.task-manager {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 13px;
+  margin: 18px 0 12px;
+  overflow: hidden;
+}
+.task-manager-heading {
+  border-bottom: 1px solid var(--line);
+  background: #f1f3ef;
+  justify-content: space-between;
+  align-items: end;
+  padding: 13px;
+  display: flex;
+}
+.task-manager-heading h3 {
+  margin: 3px 0 0;
+  font-size: 12px;
+}
+.task-manager-heading > span {
+  color: var(--muted);
+  font: 400 8px DM Mono;
+}
+.task-row {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  min-height: 54px;
+  color: var(--ink);
+  text-align: left;
+  background: #fff;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  display: grid;
+}
+.task-row:hover {
+  background: #fafbf8;
+}
+.task-row-number {
+  color: #8a9490;
+  font: 400 8px DM Mono;
+}
+.task-row-main {
+  flex-direction: column;
+  min-width: 0;
+  display: flex;
+}
+.task-row-main b {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+  overflow: hidden;
+}
+.task-row-main small {
+  color: var(--muted);
+  margin-top: 2px;
+  font-size: 7px;
+}
+.task-row-time {
+  font: 500 8px DM Mono;
+}
+.edit-label {
+  color: var(--green);
+  font-size: 8px;
+  font-weight: 700;
+}
+.add-task-row {
+  width: 100%;
+  color: var(--green);
+  background: #fafbf8;
+  border: 0;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: 12px;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+}
+.add-task-row span {
+  border: 1px solid #9fb1aa;
+  border-radius: 50%;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  font: 500 13px DM Mono;
+  display: grid;
+}
+.recommendation {
+  color: #344d42;
+  background: #eef2e8;
+  border-radius: 12px;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 10px;
+  padding: 13px;
+  display: grid;
+}
+.recommendation > svg {
+  color: #a0782f;
+}
+.recommendation h3 {
+  margin: 3px 0;
+  font-size: 10px;
+}
+.recommendation p:last-child {
+  color: #69766e;
+  margin: 0;
+  font-size: 8px;
+  line-height: 1.45;
+}
+.recommendation button {
+  color: #2f594c;
+  background: #fff;
+  border: 1px solid #aab8ae;
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 8px;
+  font-weight: 700;
+}
+.costume-link {
+  border: 1px solid var(--line);
+  text-align: left;
+  width: 100%;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 12px;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  display: grid;
+}
+.costume-icon {
+  color: #5e3c4f;
+  background: #eadfe6;
+  border-radius: 10px;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  display: grid;
+}
+.costume-link > span:nth-child(2) {
+  flex-direction: column;
+  display: flex;
+}
+.costume-link small {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-size: 7px;
+}
+.costume-link b {
+  margin: 2px 0;
+  font-size: 10px;
+}
+.costume-link em {
+  color: #587268;
+  font: 400 8px DM Mono;
+}
+.detail-toggle {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  color: var(--ink);
+  text-align: left;
+  background: 0 0;
+  justify-content: space-between;
+  padding: 13px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+}
+.detail-card {
+  background: #f1f0eb;
+  border-radius: 10px;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 13px;
+  display: flex;
+}
+.detail-card b {
+  font-size: 9px;
+}
+.detail-card p {
+  color: var(--muted);
+  margin: 3px 0 0;
+  font-size: 8px;
+  line-height: 1.5;
+}
