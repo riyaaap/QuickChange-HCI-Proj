@@ -1,0 +1,32 @@
+@import "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", sans-serif;
+  --font-mono: "DM Mono", monospace;
+}
+
+@layer base {
+  :root {
+    color: #182421;
+    font-synthesis: none;
+    background: #e9ece7;
+    font-family: Manrope, sans-serif;
+  }
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+  }
+  button,
+  textarea {
+    font: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:focus-visible,
+  textarea:focus-visible {
+    outline-offset: 2px;
+    outline: 3px solid #d3a444;
+  }
+}
