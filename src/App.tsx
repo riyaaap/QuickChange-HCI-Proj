@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "./components/Icon";
 import { BottomNav, TopBar } from "./components/Shell";
 import { NAV_ITEMS } from "./data";
+import { OverviewScreen } from "./screens/OverviewScreen";
 
 function App() {
   const [screen, setScreen] = useState("overview");
@@ -46,9 +47,7 @@ function App() {
           </button>
         </div>
         <div id="main-content" aria-label={screenLabel}>
-          <main className="page">
-            <p className="eyebrow">QuickChange</p>
-          </main>
+          {screen === "overview" && <OverviewScreen goTo={goTo} />}
         </div>
         <BottomNav screen={screen} setScreen={goTo} />
       </div>
