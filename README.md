@@ -1,9 +1,9 @@
 # QuickChange
 
 Coordinate theater costume quick changes with shared task timelines, crew assignments,
-backstage locations, and rehearsal timing (HCI class project).
+backstage locations, and rehearsal timing.
 
-UI is reconstructed from the team's Figma Make prototype
+UI is reconstructed from our Figma Make prototype
 (https://spline-radius-33709731.figma.site/).
 
 ## Run locally
