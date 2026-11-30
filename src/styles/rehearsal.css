@@ -1,0 +1,153 @@
+/* Rehearsal timer */
+.timer-panel {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 15px;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  display: flex;
+}
+.timer-ring {
+  border: 6px solid #49665f;
+  border-top-color: #e7b75d;
+  border-radius: 50%;
+  align-content: center;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  display: grid;
+}
+.timer-ring span {
+  font: 500 23px DM Mono;
+}
+.timer-ring small {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.55;
+  margin-top: 2px;
+  font-size: 7px;
+}
+.timer-panel h2 {
+  margin: 4px 0 1px;
+  font: 500 25px DM Mono;
+}
+.timer-panel p:last-child {
+  color: #a9c6bb;
+  font-size: 9px;
+}
+.timer-panel .bad-text {
+  color: #f0aaa4;
+}
+.run-list {
+  border-top: 1px solid var(--line);
+  margin: 18px 0 14px;
+}
+.run-list button {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  width: 100%;
+  min-height: 58px;
+  color: var(--ink);
+  background: 0 0;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 7px;
+  display: grid;
+}
+.run-list button.active {
+  box-shadow: inset 3px 0 var(--green);
+  background: #f0f4ef;
+}
+.run-list button.done {
+  opacity: 0.66;
+}
+.run-state {
+  border: 1px solid #b9c1bd;
+  border-radius: 7px;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font: 500 8px DM Mono;
+  display: grid;
+}
+.done .run-state {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+.run-name,
+.run-time {
+  flex-direction: column;
+  display: flex;
+}
+.run-name b {
+  font-size: 10px;
+}
+.run-name small {
+  color: var(--muted);
+  margin-top: 2px;
+  font-size: 7px;
+}
+.run-time {
+  text-align: right;
+}
+.run-time b {
+  font: 500 10px DM Mono;
+}
+.run-time small {
+  color: var(--rose);
+  font: 500 7px DM Mono;
+}
+.run-time em {
+  color: var(--green);
+  margin-top: 2px;
+  font: 500 6px DM Mono;
+}
+.timer-action {
+  margin-bottom: 14px;
+}
+.take-complete {
+  background: var(--mint);
+  color: var(--green);
+  border-radius: 11px;
+  gap: 11px;
+  margin-bottom: 14px;
+  padding: 13px;
+  display: flex;
+}
+.take-complete b {
+  font-size: 10px;
+}
+.take-complete p {
+  margin: 2px 0 0;
+  font-size: 8px;
+}
+.note-field {
+  margin: 14px 0;
+  display: block;
+}
+.note-field > span {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+  font: 500 8px DM Mono;
+  display: flex;
+}
+.note-field textarea {
+  resize: vertical;
+  border: 1px solid var(--line);
+  width: 100%;
+  min-height: 76px;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 10px;
+  padding: 11px;
+  font-size: 10px;
+  line-height: 1.5;
+}

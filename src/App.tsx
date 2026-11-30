@@ -4,6 +4,7 @@ import { BottomNav, TopBar } from "./components/Shell";
 import { INITIAL_TASKS, NAV_ITEMS } from "./data";
 import { MapScreen } from "./screens/MapScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
+import { RehearsalScreen } from "./screens/RehearsalScreen";
 import { SequenceScreen } from "./screens/SequenceScreen";
 
 function App() {
@@ -23,6 +24,23 @@ function App() {
   const goTo = (next: string) => {
     setScreen(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // "Try suggested parallel plan" from rehearsal: Maya starts the boots alone
+  // and Alex joins Sam on the fastening step.
+  const applySuggestedPlan = () => {
+    setBootsAssigned(true);
+    setHelperAssigned(true);
+    setPlanTasks(
+      planTasks.map((task) =>
+        task.id === "boots"
+          ? { ...task, assignees: ["Maya"] }
+          : task.id === "fasten"
+            ? { ...task, assignees: ["Alex", "Sam"], duration: 9 }
+            : task,
+      ),
+    );
+    goTo("sequence");
   };
 
   return (
@@ -68,6 +86,9 @@ function App() {
           )}
           {screen === "map" && (
             <MapScreen moved={dressMoved} setMoved={setDressMoved} />
+          )}
+          {screen === "rehearsal" && (
+            <RehearsalScreen onRevise={applySuggestedPlan} />
           )}
         </div>
         <BottomNav screen={screen} setScreen={goTo} />
