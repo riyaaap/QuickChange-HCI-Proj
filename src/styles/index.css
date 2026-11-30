@@ -2,6 +2,7 @@
 @import "tailwindcss";
 @import "./shell.css";
 @import "./overview.css";
+@import "./sequence.css";
 @import "./task-sheet.css";
 @import "./nav.css";
 @import "./responsive.css";

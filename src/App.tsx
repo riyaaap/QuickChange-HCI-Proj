@@ -1,11 +1,16 @@
 import { useMemo, useState } from "react";
 import { Icon } from "./components/Icon";
 import { BottomNav, TopBar } from "./components/Shell";
-import { NAV_ITEMS } from "./data";
+import { INITIAL_TASKS, NAV_ITEMS } from "./data";
 import { OverviewScreen } from "./screens/OverviewScreen";
+import { SequenceScreen } from "./screens/SequenceScreen";
 
 function App() {
   const [screen, setScreen] = useState("overview");
+  const [bootsAssigned, setBootsAssigned] = useState(false);
+  const [helperAssigned, setHelperAssigned] = useState(false);
+  const [dressMoved, setDressMoved] = useState(false);
+  const [planTasks, setPlanTasks] = useState(INITIAL_TASKS);
   const screenLabel = useMemo(
     () =>
       screen === "tasks"
@@ -48,6 +53,18 @@ function App() {
         </div>
         <div id="main-content" aria-label={screenLabel}>
           {screen === "overview" && <OverviewScreen goTo={goTo} />}
+          {screen === "sequence" && (
+            <SequenceScreen
+              bootsAssigned={bootsAssigned}
+              setBootsAssigned={setBootsAssigned}
+              helperAssigned={helperAssigned}
+              setHelperAssigned={setHelperAssigned}
+              moved={dressMoved}
+              goMap={() => goTo("map")}
+              planTasks={planTasks}
+              setPlanTasks={setPlanTasks}
+            />
+          )}
         </div>
         <BottomNav screen={screen} setScreen={goTo} />
       </div>

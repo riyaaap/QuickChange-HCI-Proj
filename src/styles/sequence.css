@@ -1,0 +1,73 @@
+/* Sequence board */
+.status-ribbon {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 14px;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 15px;
+  display: grid;
+}
+.status-ribbon div {
+  border-left: 1px solid #ffffff26;
+  flex-direction: column;
+  padding-left: 14px;
+  display: flex;
+}
+.status-ribbon div:first-child {
+  border: 0;
+  padding-left: 0;
+}
+.status-ribbon span {
+  opacity: 0.55;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 8px;
+}
+.status-ribbon b {
+  margin-top: 3px;
+  font: 500 18px DM Mono;
+}
+.status-ribbon .bad {
+  color: #f3a7a0;
+}
+.status-ribbon .good {
+  color: #9ed6be;
+}
+.commitment-strip {
+  color: #56605d;
+  white-space: nowrap;
+  background: #f1f3ef;
+  border: 1px dashed #aeb8b4;
+  border-radius: 10px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 11px;
+  font-size: 8px;
+  display: flex;
+  overflow-x: auto;
+}
+.commitment-strip > span {
+  color: #9da5a2;
+  font: 400 8px DM Mono;
+}
+.icon-button {
+  color: var(--muted);
+  background: 0 0;
+  border: 0;
+}
+.add-task-button {
+  color: var(--green);
+  background: #fff;
+  border: 1px solid #9fb1aa;
+  border-radius: 9px;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+}
+.add-task-button span {
+  font: 500 15px/1 DM Mono;
+}
