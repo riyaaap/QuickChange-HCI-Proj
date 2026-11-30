@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "./components/Icon";
 import { BottomNav, TopBar } from "./components/Shell";
 import { INITIAL_TASKS, NAV_ITEMS } from "./data";
+import { MapScreen } from "./screens/MapScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
 import { SequenceScreen } from "./screens/SequenceScreen";
 
@@ -64,6 +65,9 @@ function App() {
               planTasks={planTasks}
               setPlanTasks={setPlanTasks}
             />
+          )}
+          {screen === "map" && (
+            <MapScreen moved={dressMoved} setMoved={setDressMoved} />
           )}
         </div>
         <BottomNav screen={screen} setScreen={goTo} />

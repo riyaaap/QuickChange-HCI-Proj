@@ -1,0 +1,29 @@
+/* Shared buttons */
+.primary-button,
+.secondary-button {
+  border: 0;
+  border-radius: 11px;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+}
+.primary-button {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 5px 14px #225f5329;
+}
+.secondary-button {
+  color: var(--green);
+  background: #fff;
+  border: 1px solid #9cb0a9;
+}
+.button-caption {
+  text-align: center;
+  color: var(--muted);
+  font-size: 8px;
+}
