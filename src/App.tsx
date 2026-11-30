@@ -3,6 +3,7 @@ import { Icon } from "./components/Icon";
 import { BottomNav, TopBar } from "./components/Shell";
 import { INITIAL_TASKS, NAV_ITEMS } from "./data";
 import { MapScreen } from "./screens/MapScreen";
+import { MyTasksScreen } from "./screens/MyTasksScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
 import { RehearsalScreen } from "./screens/RehearsalScreen";
 import { SequenceScreen } from "./screens/SequenceScreen";
@@ -90,6 +91,7 @@ function App() {
           {screen === "rehearsal" && (
             <RehearsalScreen onRevise={applySuggestedPlan} />
           )}
+          {screen === "tasks" && <MyTasksScreen goTo={goTo} />}
         </div>
         <BottomNav screen={screen} setScreen={goTo} />
       </div>

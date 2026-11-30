@@ -1,0 +1,114 @@
+/* My tasks */
+.my-status {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 13px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  display: flex;
+}
+.my-status > div {
+  align-items: center;
+  display: flex;
+}
+.my-status p {
+  flex-direction: column;
+  margin: 0;
+  display: inline-flex;
+}
+.my-status b {
+  font-size: 10px;
+}
+.my-status small {
+  opacity: 0.55;
+  margin-top: 2px;
+  font-size: 8px;
+}
+.my-status > span {
+  color: #abd2c4;
+  font: 400 8px DM Mono;
+}
+.standalone {
+  margin: 26px 2px 9px;
+}
+.responsibility-card {
+  border: 1px solid var(--line);
+  text-align: left;
+  width: 100%;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 13px;
+  grid-template-columns: 40px 1fr auto;
+  align-items: start;
+  gap: 11px;
+  margin-bottom: 9px;
+  padding: 13px;
+  display: grid;
+}
+.responsibility-card.current {
+  box-shadow: inset 3px 0 var(--rose);
+  border-color: #cba9a2;
+}
+.task-time {
+  color: var(--muted);
+  padding-top: 3px;
+  font: 500 9px DM Mono;
+}
+.responsibility-card h3 {
+  margin: 5px 0 3px;
+  font-size: 11px;
+}
+.responsibility-card p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 8px;
+  line-height: 1.5;
+}
+.owner-row {
+  align-items: center;
+  margin-top: 9px;
+  display: flex;
+}
+.owner-row .avatar {
+  width: 23px;
+  height: 23px;
+  margin-right: -5px;
+  font-size: 7px;
+}
+.owner-row > span {
+  color: var(--muted);
+  margin-left: 11px;
+  font-size: 8px;
+}
+.print-card {
+  background: #f1f2ed;
+  border: 1px dashed #9ea8a3;
+  border-radius: 12px;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 11px;
+  margin-top: 24px;
+  padding: 15px;
+  display: grid;
+}
+.print-card h3 {
+  margin: 4px 0 2px;
+  font-size: 11px;
+}
+.print-card p:last-child {
+  color: var(--muted);
+  margin: 0;
+  font-size: 8px;
+}
+.version-seal {
+  border: 2px solid var(--green);
+  width: 37px;
+  height: 37px;
+  color: var(--green);
+  border-radius: 50%;
+  place-items: center;
+  font: 500 11px DM Mono;
+  display: grid;
+  transform: rotate(-7deg);
+}
