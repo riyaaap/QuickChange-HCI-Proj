@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Icon } from "./components/Icon";
 import { BottomNav, TopBar } from "./components/Shell";
-import { INITIAL_TASKS, NAV_ITEMS } from "./data";
+import { NAV_ITEMS } from "./data";
+import { usePlan } from "./lib/planStore";
 import { MapScreen } from "./screens/MapScreen";
 import { MyTasksScreen } from "./screens/MyTasksScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
@@ -10,10 +11,8 @@ import { SequenceScreen } from "./screens/SequenceScreen";
 
 function App() {
   const [screen, setScreen] = useState("overview");
-  const [bootsAssigned, setBootsAssigned] = useState(false);
-  const [helperAssigned, setHelperAssigned] = useState(false);
-  const [dressMoved, setDressMoved] = useState(false);
-  const [planTasks, setPlanTasks] = useState(INITIAL_TASKS);
+  const { plan, update } = usePlan();
+
   const screenLabel = useMemo(
     () =>
       screen === "tasks"
@@ -28,21 +27,21 @@ function App() {
   };
 
   // "Try suggested parallel plan" from rehearsal: Maya starts the boots alone
-  // and Alex joins Sam on the fastening step.
+  // and Alex takes the fastening step off Sam.
   const applySuggestedPlan = () => {
-    setBootsAssigned(true);
-    setHelperAssigned(true);
-    setPlanTasks(
-      planTasks.map((task) =>
+    update((p) => ({
+      tasks: p.tasks.map((task) =>
         task.id === "boots"
           ? { ...task, assignees: ["Maya"] }
           : task.id === "fasten"
-            ? { ...task, assignees: ["Alex", "Sam"], duration: 9 }
+            ? { ...task, assignees: ["Alex"], duration: 9 }
             : task,
       ),
-    );
+    }));
     goTo("sequence");
   };
+
+  const setPlanTasks = (tasks: typeof plan.tasks) => update(() => ({ tasks }));
 
   return (
     <div className="preview-viewport">
@@ -75,18 +74,52 @@ function App() {
           {screen === "overview" && <OverviewScreen goTo={goTo} />}
           {screen === "sequence" && (
             <SequenceScreen
-              bootsAssigned={bootsAssigned}
-              setBootsAssigned={setBootsAssigned}
-              helperAssigned={helperAssigned}
-              setHelperAssigned={setHelperAssigned}
-              moved={dressMoved}
+              bootsAssigned={
+                plan.tasks.find((t) => t.id === "boots")?.assignees.length ===
+                  1 &&
+                plan.tasks.find((t) => t.id === "boots")?.assignees[0] ===
+                  "Maya"
+              }
+              setBootsAssigned={(value: boolean) =>
+                update((p) => ({
+                  tasks: p.tasks.map((t) =>
+                    t.id === "boots"
+                      ? { ...t, assignees: value ? ["Maya"] : ["Maya", "Sam"] }
+                      : t,
+                  ),
+                }))
+              }
+              helperAssigned={plan.tasks
+                .find((t) => t.id === "fasten")
+                ?.assignees.includes("Alex")}
+              setHelperAssigned={(value: boolean) =>
+                update((p) => ({
+                  tasks: p.tasks.map((t) =>
+                    t.id === "fasten"
+                      ? {
+                          ...t,
+                          assignees: value ? ["Alex", "Sam"] : ["Sam"],
+                          duration: value ? 9 : 12,
+                        }
+                      : t,
+                  ),
+                }))
+              }
+              moved={plan.dressStation !== "booth2"}
               goMap={() => goTo("map")}
-              planTasks={planTasks}
+              planTasks={plan.tasks}
               setPlanTasks={setPlanTasks}
             />
           )}
           {screen === "map" && (
-            <MapScreen moved={dressMoved} setMoved={setDressMoved} />
+            <MapScreen
+              moved={plan.dressStation !== "booth2"}
+              setMoved={(value: boolean) =>
+                update(() => ({
+                  dressStation: value ? "stationA" : "booth2",
+                }))
+              }
+            />
           )}
           {screen === "rehearsal" && (
             <RehearsalScreen onRevise={applySuggestedPlan} />
