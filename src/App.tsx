@@ -74,7 +74,9 @@ function App() {
           </button>
         </div>
         <div id="main-content" aria-label={screenLabel}>
-          {screen === "overview" && <OverviewScreen goTo={goTo} />}
+          {screen === "overview" && (
+            <OverviewScreen goTo={goTo} sched={sched} />
+          )}
           {screen === "sequence" && (
             <SequenceScreen
               plan={plan}

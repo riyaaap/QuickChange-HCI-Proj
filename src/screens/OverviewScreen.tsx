@@ -1,13 +1,26 @@
 import { Avatar, Icon } from "../components/Icon";
 import { PageIntro } from "../components/Shell";
+import { CHANGE_WINDOW, fmt, type Schedule } from "../lib/schedule";
 
-export function OverviewScreen({ goTo: e }) {
+export function OverviewScreen({
+  goTo: e,
+  sched,
+}: {
+  goTo: (screen: string) => void;
+  sched: Schedule;
+}) {
+  const conflict = sched.conflicts[0];
+  const needsAttention = !!conflict || sched.buffer < 0;
   return (
     <main className="page">
       <PageIntro
         eyebrow="Thursday · 7:30 PM curtain"
         title="Good evening, Leah"
-        detail="Act I is preset. Two changes need your attention."
+        detail={
+          needsAttention
+            ? "Act I is preset. Two changes need your attention."
+            : "Act I is preset. Every change is on time."
+        }
       />
       <section className="cue-card">
         <div className="cue-top">
@@ -39,18 +52,31 @@ export function OverviewScreen({ goTo: e }) {
           <Icon name="arrow" size={16} />
         </button>
       </div>
-      <button className="change-card attention" onClick={() => e("sequence")}>
+      <button
+        className={`change-card ${needsAttention ? "attention" : ""}`}
+        onClick={() => e("sequence")}
+      >
         <div className="change-number">04</div>
         <div className="change-main">
           <div className="change-title">
             <h3>Maya · Coat to red dress</h3>
-            <span className="pill pill-alert">Conflict</span>
+            {conflict ? (
+              <span className="pill pill-alert">Conflict</span>
+            ) : sched.buffer < 0 ? (
+              <span className="pill pill-alert">Over time</span>
+            ) : (
+              <span className="pill pill-ready">Ready</span>
+            )}
           </div>
           <p>Stage left exit → US center entrance</p>
           <div className="time-row">
-            <b>0:40</b>
+            <b>{fmt(CHANGE_WINDOW)}</b>
             <span>available</span>
-            <span className="overrun">8 sec over</span>
+            {sched.buffer < 0 ? (
+              <span className="overrun">{-sched.buffer} sec over</span>
+            ) : conflict ? (
+              <span className="overrun">{conflict.overlap} sec overlap</span>
+            ) : null}
           </div>
         </div>
         <Icon name="chevron" size={18} />
@@ -70,17 +96,28 @@ export function OverviewScreen({ goTo: e }) {
         </div>
         <Icon name="chevron" size={18} />
       </button>
-      <section className="alert-panel">
-        <span className="alert-icon">
-          <Icon name="alert" size={20} />
-        </span>
-        <div>
-          <p className="eyebrow">Crew conflict</p>
-          <h3>Sam is committed until 0:16</h3>
-          <p>Joe’s prop handoff overlaps Maya’s fastening step.</p>
-        </div>
-        <button onClick={() => e("sequence")}>Resolve</button>
-      </section>
+      {conflict && (
+        <section className="alert-panel" role="alert">
+          <span className="alert-icon">
+            <Icon name="alert" size={20} />
+          </span>
+          <div>
+            <p className="eyebrow">Crew conflict</p>
+            <h3>
+              {conflict.person} is committed until {fmt(conflict.until)}
+            </h3>
+            <p>
+              {conflict.withLabel} overlaps “{conflict.taskName}” by{" "}
+              {conflict.overlap} sec
+              {sched.conflicts.length > 1
+                ? ` (+${sched.conflicts.length - 1} more)`
+                : ""}
+              .
+            </p>
+          </div>
+          <button onClick={() => e("sequence")}>Resolve</button>
+        </section>
+      )}
       <div className="section-heading compact">
         <div>
           <p className="eyebrow">Company</p>
