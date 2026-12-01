@@ -4,10 +4,14 @@ import { BottomNav, TopBar } from "./components/Shell";
 import { NAV_ITEMS } from "./data";
 import { usePlan } from "./lib/planStore";
 import { schedule } from "./lib/schedule";
+import { usePersistentState } from "./lib/usePersistentState";
 import { MapScreen } from "./screens/MapScreen";
 import { MyTasksScreen } from "./screens/MyTasksScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
-import { RehearsalScreen } from "./screens/RehearsalScreen";
+import {
+  RehearsalScreen,
+  type RehearsalEntry,
+} from "./screens/RehearsalScreen";
 import { SequenceScreen } from "./screens/SequenceScreen";
 
 function App() {
@@ -16,6 +20,14 @@ function App() {
   const sched = useMemo(
     () => schedule(plan.tasks, plan.dressStation),
     [plan.tasks, plan.dressStation],
+  );
+  const [rehearsalNote, setRehearsalNote] = usePersistentState(
+    "rehearsalNote",
+    "Boot heel caught on trouser hem. Try boots off while Alex prepares dress.",
+  );
+  const [review, setReview] = usePersistentState<RehearsalEntry[]>(
+    "rehearsalReview",
+    [],
   );
 
   const screenLabel = useMemo(
@@ -89,7 +101,13 @@ function App() {
             <MapScreen plan={plan} sched={sched} update={update} />
           )}
           {screen === "rehearsal" && (
-            <RehearsalScreen onRevise={applySuggestedPlan} />
+            <RehearsalScreen
+              onRevise={applySuggestedPlan}
+              note={rehearsalNote}
+              setNote={setRehearsalNote}
+              review={review}
+              setReview={setReview}
+            />
           )}
           {screen === "tasks" && <MyTasksScreen goTo={goTo} />}
         </div>
