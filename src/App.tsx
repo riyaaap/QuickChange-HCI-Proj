@@ -3,6 +3,7 @@ import { Icon } from "./components/Icon";
 import { BottomNav, TopBar } from "./components/Shell";
 import { NAV_ITEMS } from "./data";
 import { usePlan } from "./lib/planStore";
+import { schedule } from "./lib/schedule";
 import { MapScreen } from "./screens/MapScreen";
 import { MyTasksScreen } from "./screens/MyTasksScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
@@ -12,6 +13,10 @@ import { SequenceScreen } from "./screens/SequenceScreen";
 function App() {
   const [screen, setScreen] = useState("overview");
   const { plan, update } = usePlan();
+  const sched = useMemo(
+    () => schedule(plan.tasks, plan.dressStation),
+    [plan.tasks, plan.dressStation],
+  );
 
   const screenLabel = useMemo(
     () =>
@@ -40,8 +45,6 @@ function App() {
     }));
     goTo("sequence");
   };
-
-  const setPlanTasks = (tasks: typeof plan.tasks) => update(() => ({ tasks }));
 
   return (
     <div className="preview-viewport">
@@ -74,41 +77,10 @@ function App() {
           {screen === "overview" && <OverviewScreen goTo={goTo} />}
           {screen === "sequence" && (
             <SequenceScreen
-              bootsAssigned={
-                plan.tasks.find((t) => t.id === "boots")?.assignees.length ===
-                  1 &&
-                plan.tasks.find((t) => t.id === "boots")?.assignees[0] ===
-                  "Maya"
-              }
-              setBootsAssigned={(value: boolean) =>
-                update((p) => ({
-                  tasks: p.tasks.map((t) =>
-                    t.id === "boots"
-                      ? { ...t, assignees: value ? ["Maya"] : ["Maya", "Sam"] }
-                      : t,
-                  ),
-                }))
-              }
-              helperAssigned={plan.tasks
-                .find((t) => t.id === "fasten")
-                ?.assignees.includes("Alex")}
-              setHelperAssigned={(value: boolean) =>
-                update((p) => ({
-                  tasks: p.tasks.map((t) =>
-                    t.id === "fasten"
-                      ? {
-                          ...t,
-                          assignees: value ? ["Alex", "Sam"] : ["Sam"],
-                          duration: value ? 9 : 12,
-                        }
-                      : t,
-                  ),
-                }))
-              }
-              moved={plan.dressStation !== "booth2"}
+              plan={plan}
+              sched={sched}
+              update={update}
               goMap={() => goTo("map")}
-              planTasks={plan.tasks}
-              setPlanTasks={setPlanTasks}
             />
           )}
           {screen === "map" && (

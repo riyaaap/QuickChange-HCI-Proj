@@ -83,7 +83,7 @@ export function TaskSheet({ task: e, onSave: t, onClose: n, onDelete: r }) {
         </fieldset>
         <div className="form-grid">
           <label className="form-field">
-            <span>Starts at</span>
+            <span>Earliest start</span>
             <div className="number-input">
               <input
                 type="number"
