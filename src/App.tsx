@@ -86,14 +86,7 @@ function App() {
             />
           )}
           {screen === "map" && (
-            <MapScreen
-              moved={plan.dressStation !== "booth2"}
-              setMoved={(value: boolean) =>
-                update(() => ({
-                  dressStation: value ? "stationA" : "booth2",
-                }))
-              }
-            />
+            <MapScreen plan={plan} sched={sched} update={update} />
           )}
           {screen === "rehearsal" && (
             <RehearsalScreen onRevise={applySuggestedPlan} />

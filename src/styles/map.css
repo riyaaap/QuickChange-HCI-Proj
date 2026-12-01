@@ -227,3 +227,101 @@
   margin-top: 2px;
   font-size: 7px;
 }
+
+/* SVG backstage drawing: stage, walkways, stations, routes */
+.map-drawing {
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.walkways line {
+  stroke: #dfe3df;
+  stroke-width: 9px;
+  stroke-linecap: round;
+}
+.stage-shape rect {
+  fill: #d4d8d3;
+  stroke: #6f7773;
+  stroke-width: 2px;
+}
+.stage-shape text,
+.map-node text,
+.route-stop text {
+  text-anchor: middle;
+  font-family: "DM Mono", monospace;
+}
+.stage-title {
+  letter-spacing: 0.22em;
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.stage-sub {
+  fill: #747c78;
+  font-size: 8px;
+}
+.map-node rect {
+  fill: #fff;
+  stroke: #97a19c;
+  filter: drop-shadow(0 2px 4px #17232014);
+}
+.map-node text {
+  fill: var(--ink);
+  font-size: 7px;
+  font-weight: 500;
+}
+.node-dress rect {
+  stroke: #b48682;
+}
+.node-dress text {
+  fill: #714344;
+}
+.route-path.previewing {
+  stroke-dasharray: 3 4;
+}
+.route-ghost {
+  stroke: #9aa39f;
+  opacity: 0.6;
+}
+.route-stop circle {
+  fill: var(--green);
+  stroke: #fff;
+  stroke-width: 2px;
+}
+.stop-sam circle {
+  fill: #46718a;
+}
+.stop-alex circle {
+  fill: #a27b2f;
+}
+.route-stop text {
+  fill: #fff;
+  font-size: 8px;
+  font-weight: 500;
+}
+.dress-marker {
+  cursor: pointer;
+  transition: transform 0.4s;
+}
+.dress-marker rect {
+  fill: #fff;
+  stroke: #b48682;
+  stroke-width: 1.5px;
+  filter: drop-shadow(0 2px 4px #17232024);
+}
+.dress-marker text {
+  fill: #714344;
+  text-anchor: middle;
+  font:
+    500 8px "DM Mono",
+    monospace;
+}
+.dress-marker:focus-visible {
+  outline: none;
+}
+.dress-marker:focus-visible rect {
+  stroke: #d3a444;
+  stroke-width: 3px;
+}
