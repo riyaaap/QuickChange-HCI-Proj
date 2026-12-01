@@ -311,6 +311,9 @@
   stroke-width: 1.5px;
   filter: drop-shadow(0 2px 4px #17232024);
 }
+.dress-marker.open rect {
+  fill: var(--rose-bg);
+}
 .dress-marker text {
   fill: #714344;
   text-anchor: middle;
@@ -324,4 +327,58 @@
 .dress-marker:focus-visible rect {
   stroke: #d3a444;
   stroke-width: 3px;
+}
+.dress-panel {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  margin: 14px 0;
+  padding: 12px;
+}
+.dress-panel .eyebrow {
+  margin-bottom: 6px;
+}
+.dress-current {
+  margin: 0 0 12px;
+  font-size: 9px;
+}
+.form-field select {
+  width: 100%;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #cbd2ce;
+  border-radius: 9px;
+  padding: 11px;
+  font-size: 10px;
+}
+.move-preview {
+  color: var(--green);
+  background: var(--mint);
+  border-radius: 9px;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 12px;
+  padding: 9px 11px;
+  font-size: 9px;
+  display: flex;
+}
+.move-preview.blocked {
+  color: var(--rose);
+  background: var(--rose-bg);
+}
+.panel-actions {
+  gap: 7px;
+  margin-bottom: 12px;
+  display: flex;
+}
+.panel-actions button {
+  border-radius: 9px;
+  min-height: 40px;
+  padding: 0 13px;
+  font-size: 9px;
+  font-weight: 700;
+}
+.panel-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
 }

@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Icon } from "../components/Icon";
 import { PageIntro } from "../components/Shell";
 import {
   NODES,
+  STATIONS,
   WALKWAYS,
   nodeById,
   routeMeters,
@@ -10,7 +11,14 @@ import {
   type Route,
 } from "../lib/backstage";
 import type { Plan } from "../lib/planStore";
-import { ENTRANCE_NODE, EXIT_NODE, fmt, type Schedule } from "../lib/schedule";
+import {
+  ENTRANCE_NODE,
+  EXIT_NODE,
+  fmt,
+  schedule,
+  travelFor,
+  type Schedule,
+} from "../lib/schedule";
 
 type Person = "maya" | "sam" | "alex";
 const NAME: Record<Person, string> = { maya: "Maya", sam: "Sam", alex: "Alex" };
@@ -69,16 +77,54 @@ export function MapScreen({
   update: (change: (p: Plan) => Partial<Plan>, bump?: boolean) => void;
 }) {
   const [person, setPerson] = useState<Person>("maya");
-  const station = plan.dressStation;
-  const stops = stopsFor(person, sched, station);
-  const route = routeThrough(stops.map((s) => s.node));
-  const dressNode = nodeById(station)!;
-  const label = (id: string) => nodeById(id)?.label ?? id;
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [target, setTarget] = useState(plan.dressStation);
+  const [note, setNote] = useState(plan.prepNote);
 
-  const moveDress = () =>
-    update(() => ({
-      dressStation: station === "stationA" ? "booth2" : "stationA",
-    }));
+  const station = plan.dressStation;
+  const previewing = panelOpen && target !== station;
+  const previewSched = useMemo(
+    () => (previewing ? schedule(plan.tasks, target) : null),
+    [previewing, plan.tasks, target],
+  );
+  const shown = previewSched ?? sched;
+  const shownStation = previewing ? target : station;
+
+  const stops = stopsFor(person, shown, shownStation);
+  const route = routeThrough(stops.map((s) => s.node));
+  const savedStops = stopsFor(person, sched, station);
+  const savedRoute = routeThrough(savedStops.map((s) => s.node));
+
+  const oldTravel = travelFor(station);
+  const newTravel = travelFor(target);
+  const oldSec = oldTravel ? oldTravel.in + oldTravel.out : null;
+  const newSec = newTravel ? newTravel.in + newTravel.out : null;
+  const canSave = previewing && newTravel !== null;
+
+  const openPanel = (preset?: string) => {
+    setTarget(preset ?? station);
+    setNote(plan.prepNote);
+    setPanelOpen(true);
+  };
+  const cancel = () => {
+    setTarget(station);
+    setNote(plan.prepNote);
+    setPanelOpen(false);
+  };
+  const saveLocation = () => {
+    if (!canSave) return;
+    update(() => ({ dressStation: target }));
+    setPanelOpen(false);
+  };
+  const saveNote = () => {
+    if (note.trim() === plan.prepNote) return;
+    update(() => ({ prepNote: note.trim() }));
+  };
+
+  const travelDelta =
+    savedRoute && route ? savedRoute.seconds - route.seconds : 0;
+  const dressNode = nodeById(shownStation)!;
+  const label = (id: string) => nodeById(id)?.label ?? id;
 
   return (
     <main className="page">
@@ -108,7 +154,7 @@ export function MapScreen({
               className="map-drawing"
               viewBox="0 0 340 330"
               role="img"
-              aria-label={`Backstage map. ${NAME[person]}’s route: ${stops.map((s, i) => `${i + 1}. ${label(s.node)}`).join(", ")}. Red dress at ${label(station)}.`}
+              aria-label={`Backstage map. ${NAME[person]}’s route: ${stops.map((s, i) => `${i + 1}. ${label(s.node)}`).join(", ")}. Red dress at ${label(shownStation)}.`}
             >
               <defs>
                 {(
@@ -132,6 +178,7 @@ export function MapScreen({
                   </marker>
                 ))}
               </defs>
+              {/* Walkways */}
               <g className="walkways">
                 {WALKWAYS.map((w) => {
                   const a = nodeById(w.from)!;
@@ -147,6 +194,7 @@ export function MapScreen({
                   );
                 })}
               </g>
+              {/* Stage */}
               <g className="stage-shape">
                 <rect x="71" y="82" width="211" height="129" />
                 <text x="176.5" y="146" className="stage-title">
@@ -156,17 +204,26 @@ export function MapScreen({
                   Scene 4
                 </text>
               </g>
+              {/* Previous route while previewing a move */}
+              {previewing && savedRoute && (
+                <path
+                  className="route-path route-ghost"
+                  d={pathD(savedRoute)}
+                />
+              )}
+              {/* Selected person's route with direction arrows */}
               {route && (
                 <path
-                  className={`route-path route-${person}`}
+                  className={`route-path route-${person} ${previewing ? "previewing" : ""}`}
                   d={pathD(route)}
                   markerMid={`url(#arrow-${person})`}
                   markerEnd={`url(#arrow-${person})`}
                 />
               )}
+              {/* Exits, entrances and stations */}
               {NODES.filter((n) => n.kind !== "junction").map((n) => {
                 const w = n.label.length * 4.6 + 14;
-                const isDress = n.id === station;
+                const isDress = n.id === shownStation;
                 return (
                   <g
                     key={n.id}
@@ -178,6 +235,7 @@ export function MapScreen({
                   </g>
                 );
               })}
+              {/* Numbered stops in task order */}
               {stops.map((s, i) => {
                 const n = nodeById(s.node)!;
                 return (
@@ -192,9 +250,23 @@ export function MapScreen({
                   </g>
                 );
               })}
+              {/* The red dress: select it to open its details panel */}
               <g
-                className="dress-marker"
+                className={`dress-marker ${panelOpen ? "open" : ""}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Red dress at ${label(shownStation)}. ${panelOpen ? "Close" : "Open"} details`}
+                aria-expanded={panelOpen}
+                aria-controls="dress-panel"
                 transform={`translate(${dressNode.x} ${dressNode.y + (dressNode.y > 280 ? -24 : 24)})`}
+                onClick={() => (panelOpen ? cancel() : openPanel())}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (panelOpen) cancel();
+                    else openPanel();
+                  }
+                }}
               >
                 <rect x="-28" y="-10" width="56" height="20" rx="6" />
                 <text y="3.5">Red dress</text>
@@ -219,9 +291,13 @@ export function MapScreen({
               </span>
             </div>
             <span
-              className={`impact ${station !== "booth2" ? "positive" : ""}`}
+              className={`impact ${travelDelta > 0 || (!previewing && station !== "booth2") ? "positive" : ""}`}
             >
-              {fmt(route?.seconds ?? 0)}
+              {previewing
+                ? travelDelta === 0
+                  ? "±0 sec"
+                  : `${travelDelta > 0 ? "−" : "+"}${Math.abs(travelDelta)} sec`
+                : `${fmt(route?.seconds ?? 0)}`}
             </span>
           </div>
         </div>
@@ -253,17 +329,107 @@ export function MapScreen({
               </p>
             </div>
           </div>
-          <button className="primary-button" onClick={moveDress}>
-            <Icon name="pin" size={18} />
-            {station === "stationA"
-              ? "Return dress to Booth 2"
-              : "Move dress closer to Station A"}
-          </button>
-          <p className="button-caption">
-            {station === "booth2"
-              ? "This will shorten Maya’s route and update the sequence."
-              : `Dress at ${label(station)} · ${sched.travel} sec of travel in the sequence.`}
-          </p>
+          {panelOpen ? (
+            <section
+              id="dress-panel"
+              className="dress-panel"
+              aria-label="Red dress details"
+            >
+              <p className="eyebrow">Red dress · details</p>
+              <p className="dress-current">
+                Current station: <b>{label(station)}</b>
+              </p>
+              <label className="form-field">
+                <span>Preparation note</span>
+                <textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </label>
+              <div className="panel-actions">
+                <button
+                  className="cancel-button"
+                  onClick={saveNote}
+                  disabled={note.trim() === plan.prepNote}
+                >
+                  Save note
+                </button>
+              </div>
+              <label className="form-field">
+                <span>Move to station</span>
+                <select
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                >
+                  {STATIONS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                      {s.id === station ? " (current)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {previewing && (
+                <div
+                  className={`move-preview ${newTravel ? "" : "blocked"}`}
+                  role="status"
+                >
+                  {newTravel ? (
+                    <>
+                      <b>Preview: {label(target)}</b>
+                      <span>
+                        Maya’s travel {fmt(oldSec ?? 0)} → {fmt(newSec ?? 0)} (
+                        {(oldSec ?? 0) - (newSec ?? 0) >= 0 ? "−" : "+"}
+                        {Math.abs((oldSec ?? 0) - (newSec ?? 0))} sec) · exit →
+                        station {newTravel.in}s, station → entrance{" "}
+                        {newTravel.out}s
+                      </span>
+                      {previewSched && (
+                        <span>
+                          Buffer {fmt(sched.buffer)} →{" "}
+                          {fmt(previewSched.buffer)}
+                          {previewSched.buffer < 0 ? " over" : ""}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <b>No walkable route to this station</b>
+                  )}
+                </div>
+              )}
+              <div className="panel-actions">
+                <button className="cancel-button" onClick={cancel}>
+                  Cancel
+                </button>
+                <button
+                  className="save-button"
+                  onClick={saveLocation}
+                  disabled={!canSave}
+                >
+                  Save location
+                </button>
+              </div>
+            </section>
+          ) : (
+            <>
+              <button
+                className="primary-button"
+                onClick={() =>
+                  openPanel(station === "stationA" ? "booth2" : "stationA")
+                }
+              >
+                <Icon name="pin" size={18} />
+                {station === "stationA"
+                  ? "Return dress to Booth 2"
+                  : "Move dress closer to Station A"}
+              </button>
+              <p className="button-caption">
+                {station === "booth2"
+                  ? "Preview the shorter route, then save to update the sequence."
+                  : `Dress at ${label(station)} · ${sched.travel} sec of travel in the sequence.`}
+              </p>
+            </>
+          )}
         </div>
       </div>
     </main>
