@@ -1,7 +1,15 @@
 import { Avatar, Icon } from "../components/Icon";
 import { PageIntro } from "../components/Shell";
 
-export function MyTasksScreen({ goTo: e }) {
+export function MyTasksScreen({
+  goTo: e,
+  version,
+  onReset,
+}: {
+  goTo: (screen: string) => void;
+  version: number;
+  onReset: () => void;
+}) {
   return (
     <main className="page">
       <PageIntro
@@ -60,11 +68,18 @@ export function MyTasksScreen({ goTo: e }) {
         <Icon name="note" />
         <div>
           <p className="eyebrow">Printed instructions</p>
-          <h3>Current plan · Version 5</h3>
+          <h3>Current plan · Version {version}</h3>
           <p>Printed 6:42 PM by Leah · 3 copies</p>
         </div>
-        <span className="version-seal">V5</span>
+        <span className="version-seal">V{version}</span>
       </section>
+      <button className="primary-button" onClick={() => window.print()}>
+        <Icon name="note" size={18} />
+        Print crew instructions
+      </button>
+      <button className="text-button reset-button" onClick={onReset}>
+        Reset saved plan to the starting version
+      </button>
     </main>
   );
 }

@@ -112,3 +112,7 @@
   display: grid;
   transform: rotate(-7deg);
 }
+.reset-button {
+  margin: 14px auto 0;
+  display: flex;
+}

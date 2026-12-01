@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Icon } from "./components/Icon";
+import { PrintSheet } from "./components/PrintSheet";
 import { BottomNav, TopBar } from "./components/Shell";
 import { NAV_ITEMS } from "./data";
 import { usePlan } from "./lib/planStore";
@@ -16,7 +17,7 @@ import { SequenceScreen } from "./screens/SequenceScreen";
 
 function App() {
   const [screen, setScreen] = useState("overview");
-  const { plan, update } = usePlan();
+  const { plan, update, reset } = usePlan();
   const sched = useMemo(
     () => schedule(plan.tasks, plan.dressStation),
     [plan.tasks, plan.dressStation],
@@ -59,61 +60,70 @@ function App() {
   };
 
   return (
-    <div className="preview-viewport">
-      <div className="app-shell">
-        <a className="skip-link" href="#main-content">
-          Skip to content
-        </a>
-        <TopBar onTasks={() => goTo("tasks")} />
-        <div className="desktop-rail">
-          <p>Tonight</p>
-          {NAV_ITEMS.map((item) => (
+    <>
+      <div className="preview-viewport">
+        <div className="app-shell">
+          <a className="skip-link" href="#main-content">
+            Skip to content
+          </a>
+          <TopBar onTasks={() => goTo("tasks")} />
+          <div className="desktop-rail">
+            <p>Tonight</p>
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                className={screen === item.id ? "active" : ""}
+                onClick={() => goTo(item.id)}
+              >
+                <Icon name={item.icon} size={18} />
+                {item.label}
+              </button>
+            ))}
             <button
-              key={item.id}
-              className={screen === item.id ? "active" : ""}
-              onClick={() => goTo(item.id)}
+              className={screen === "tasks" ? "active" : ""}
+              onClick={() => goTo("tasks")}
             >
-              <Icon name={item.icon} size={18} />
-              {item.label}
+              <Icon name="user" size={18} />
+              My tasks
             </button>
-          ))}
-          <button
-            className={screen === "tasks" ? "active" : ""}
-            onClick={() => goTo("tasks")}
-          >
-            <Icon name="user" size={18} />
-            My tasks
-          </button>
+          </div>
+          <div id="main-content" aria-label={screenLabel}>
+            {screen === "overview" && (
+              <OverviewScreen goTo={goTo} sched={sched} />
+            )}
+            {screen === "sequence" && (
+              <SequenceScreen
+                plan={plan}
+                sched={sched}
+                update={update}
+                goMap={() => goTo("map")}
+              />
+            )}
+            {screen === "map" && (
+              <MapScreen plan={plan} sched={sched} update={update} />
+            )}
+            {screen === "rehearsal" && (
+              <RehearsalScreen
+                onRevise={applySuggestedPlan}
+                note={rehearsalNote}
+                setNote={setRehearsalNote}
+                review={review}
+                setReview={setReview}
+              />
+            )}
+            {screen === "tasks" && (
+              <MyTasksScreen
+                goTo={goTo}
+                version={plan.version}
+                onReset={reset}
+              />
+            )}
+          </div>
+          <BottomNav screen={screen} setScreen={goTo} />
         </div>
-        <div id="main-content" aria-label={screenLabel}>
-          {screen === "overview" && (
-            <OverviewScreen goTo={goTo} sched={sched} />
-          )}
-          {screen === "sequence" && (
-            <SequenceScreen
-              plan={plan}
-              sched={sched}
-              update={update}
-              goMap={() => goTo("map")}
-            />
-          )}
-          {screen === "map" && (
-            <MapScreen plan={plan} sched={sched} update={update} />
-          )}
-          {screen === "rehearsal" && (
-            <RehearsalScreen
-              onRevise={applySuggestedPlan}
-              note={rehearsalNote}
-              setNote={setRehearsalNote}
-              review={review}
-              setReview={setReview}
-            />
-          )}
-          {screen === "tasks" && <MyTasksScreen goTo={goTo} />}
-        </div>
-        <BottomNav screen={screen} setScreen={goTo} />
       </div>
-    </div>
+      <PrintSheet plan={plan} sched={sched} />
+    </>
   );
 }
 

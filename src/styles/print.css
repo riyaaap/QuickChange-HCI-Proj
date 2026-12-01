@@ -1,0 +1,40 @@
+/* Printed crew instructions: hidden on screen, the only thing printed */
+.print-sheet {
+  display: none;
+}
+@media print {
+  .preview-viewport {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block;
+    color: #000;
+    font-family: Manrope, sans-serif;
+    padding: 0 8mm;
+  }
+  .print-sheet h1 {
+    font-size: 20pt;
+    margin: 4pt 0;
+  }
+  .print-sheet dl {
+    display: grid;
+    grid-template-columns: 40mm 1fr;
+    gap: 4pt 8pt;
+    margin: 12pt 0;
+  }
+  .print-sheet dt {
+    font-weight: 700;
+  }
+  .print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+  }
+  .print-sheet th,
+  .print-sheet td {
+    border: 1px solid #999;
+    padding: 4pt;
+    text-align: left;
+    vertical-align: top;
+  }
+}

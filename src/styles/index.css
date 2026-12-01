@@ -10,6 +10,7 @@
 @import "./my-tasks.css";
 @import "./nav.css";
 @import "./responsive.css";
+@import "./print.css";
 
 @theme {
   --font-sans: "Manrope", sans-serif;
