@@ -9,6 +9,7 @@ export type Task = {
   start: number; // seconds from the performer's exit
   mode: TaskMode;
   instructions: string;
+  after?: string; // id of a task that must finish first
   custom?: boolean;
 };
 
@@ -35,32 +36,37 @@ export const NAV_ITEMS = [
   },
 ];
 
+// Test plan: Maya walks 4 s from the SL exit to the dress at Booth 2, then
+// "Step into dress" ends at 0:12 and Sam fastens 0:12–0:24, which overlaps his
+// prop handoff (until 0:16) by four seconds.
 export const INITIAL_TASKS: Task[] = [
   {
     id: "boots",
     name: "Boots off",
-    assignees: ["Maya", "Sam"],
-    duration: 12,
+    assignees: ["Maya"],
+    duration: 4,
     start: 0,
-    mode: "parallel",
-    instructions: "Maya releases the heel while Sam clears the trouser hem.",
+    mode: "sequence",
+    instructions: "Maya releases the heel and steps out of both boots.",
   },
   {
     id: "shoes",
     name: "Shoes on",
     assignees: ["Maya"],
     duration: 8,
-    start: 30,
-    mode: "sequence",
+    start: 0,
+    mode: "parallel",
+    after: "dress",
     instructions: "Red character shoes placed toe-out beneath the bench.",
   },
   {
     id: "dress",
     name: "Step into dress",
-    assignees: ["Maya", "Sam"],
-    duration: 14,
-    start: 16,
+    assignees: ["Maya", "Alex"],
+    duration: 4,
+    start: 0,
     mode: "sequence",
+    after: "boots",
     instructions: "Keep skirt pooled and guide Maya's left foot first.",
   },
   {
@@ -68,11 +74,17 @@ export const INITIAL_TASKS: Task[] = [
     name: "Fasten dress",
     assignees: ["Sam"],
     duration: 12,
-    start: 27,
+    start: 0,
     mode: "sequence",
+    after: "dress",
     instructions: "Close waist hook before pulling the zipper.",
   },
 ];
+
+export const DEFAULT_DRESS_STATION = "booth2";
+export const DEFAULT_PREP_NOTE =
+  "Dress on rolling rack, zipper fully open. Pool skirt clockwise and place red character shoes toe-out beneath bench.";
+export const DEFAULT_VERSION = 4;
 
 export const REHEARSAL_STEPS = [
   {
