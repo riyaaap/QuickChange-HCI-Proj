@@ -1,0 +1,158 @@
+/* Laptop and iPad-landscape layout (≥1024px): the app uses the full browser
+   width with a left navigation sidebar and a main workspace. The prototype's
+   compact screens are scaled 2× inside the workspace so main interface text
+   is at least 16px, and the workspace scrolls vertically on its own. */
+@media (width>=1024px) {
+  .preview-viewport {
+    height: 100dvh;
+    display: block;
+    overflow: hidden;
+  }
+  .app-shell {
+    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    max-width: none;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    display: grid;
+    box-shadow: none;
+  }
+  .topbar {
+    zoom: 1.6;
+    grid-column: 1 / -1;
+    height: 50px;
+  }
+  .desktop-rail {
+    border-right: 1px solid var(--line);
+    background: #f1f3ef;
+    flex-direction: column;
+    gap: 4px;
+    padding: 24px 14px;
+    display: flex;
+    overflow-y: auto;
+  }
+  .desktop-rail p {
+    margin: 0 12px 10px;
+    font: 500 13px DM Mono;
+  }
+  .desktop-rail button,
+  .desktop-rail a {
+    color: #4f5c57;
+    text-align: left;
+    background: 0 0;
+    border: 0;
+    border-radius: 10px;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 14px;
+    font-size: 16px;
+    text-decoration: none;
+    display: flex;
+  }
+  .desktop-rail button.active,
+  .desktop-rail a.active {
+    color: var(--green);
+    background: #fff;
+    font-weight: 700;
+    box-shadow: 0 2px 8px #0000000a;
+  }
+  .desktop-rail svg {
+    width: 22px;
+    height: 22px;
+  }
+  .rail-footer {
+    border-top: 1px solid var(--line);
+    flex-direction: column;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 12px;
+    display: flex;
+  }
+  .sync-status {
+    color: var(--muted);
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    font: 400 13px DM Mono;
+    display: flex;
+  }
+  .sync-status i {
+    background: #a9b0ac;
+    border-radius: 50%;
+    width: 8px;
+    height: 8px;
+  }
+  .sync-status.live i {
+    background: var(--green);
+  }
+  #main-content {
+    min-width: 0;
+    overflow: hidden auto;
+  }
+  .bottom-nav {
+    display: none;
+  }
+  .page {
+    zoom: 2;
+    max-width: none;
+    margin: 0;
+    padding: 22px 26px 40px;
+  }
+  /* Smallest prototype captions → at least 8px (16px on screen). */
+  .map-label,
+  .route-summary small,
+  .prep-grid small,
+  .pill,
+  .timer-ring small,
+  .run-name small,
+  .run-time small,
+  .run-time em,
+  .timeline-head,
+  .lane-person small,
+  .task small,
+  .task em,
+  .busy-block,
+  .busy-block span,
+  .available-block,
+  .task-row-main small,
+  .costume-link small,
+  .assignee-field legend small,
+  .mode-field small,
+  .form-field > span {
+    font-size: 8px;
+  }
+  /* Sequence: timeline wider than the panel, scrolls inside it. */
+  .timeline-panel {
+    --sec: 16px;
+  }
+  .timeline-panel .lane-track {
+    grid-auto-rows: 48px;
+  }
+  .timeline-panel .dynamic-task,
+  .timeline-panel .busy-block {
+    height: 48px;
+  }
+  /* Map: drawing alongside the details panel. */
+  .map-layout {
+    grid-template-columns: minmax(250px, 1.15fr) minmax(200px, 1fr);
+    align-items: start;
+    gap: 16px;
+    display: grid;
+  }
+  .map-board {
+    aspect-ratio: 340 / 330;
+    height: auto;
+  }
+  .map-details .piece-card {
+    margin-top: 0;
+  }
+  .task-sheet {
+    max-width: 420px;
+    max-height: calc(50dvh - 12px);
+  }
+  .sheet-backdrop {
+    align-items: center;
+  }
+}

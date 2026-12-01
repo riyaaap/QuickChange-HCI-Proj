@@ -10,6 +10,8 @@
 @import "./my-tasks.css";
 @import "./nav.css";
 @import "./responsive.css";
+@import "./desktop.css";
+@import "./guide.css";
 @import "./print.css";
 
 @theme {

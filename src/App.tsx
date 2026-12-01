@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "./components/Icon";
 import { PrintSheet } from "./components/PrintSheet";
 import { BottomNav, TopBar } from "./components/Shell";
@@ -14,10 +14,26 @@ import {
   type RehearsalEntry,
 } from "./screens/RehearsalScreen";
 import { SequenceScreen } from "./screens/SequenceScreen";
+import { HelloWorld, StyleGuide } from "./StyleGuide";
+
+const SCREENS = ["overview", "sequence", "map", "rehearsal", "tasks", "styles"];
+
+/** Screen from the URL hash (#/map, #/styles …) so pages can be linked. */
+function useHashScreen() {
+  const read = () => window.location.hash.replace(/^#\/?/, "");
+  const [hash, setHash] = useState(read);
+  useEffect(() => {
+    const onHash = () => setHash(read());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  return hash;
+}
 
 function App() {
-  const [screen, setScreen] = useState("overview");
-  const { plan, update, reset } = usePlan();
+  const hash = useHashScreen();
+  const screen = SCREENS.includes(hash) ? hash : "overview";
+  const { plan, update, reset, status } = usePlan();
   const sched = useMemo(
     () => schedule(plan.tasks, plan.dressStation),
     [plan.tasks, plan.dressStation],
@@ -35,13 +51,20 @@ function App() {
     () =>
       screen === "tasks"
         ? "My tasks"
-        : NAV_ITEMS.find((item) => item.id === screen)?.label,
+        : screen === "styles"
+          ? "Style guide"
+          : NAV_ITEMS.find((item) => item.id === screen)?.label,
     [screen],
   );
 
   const goTo = (next: string) => {
-    setScreen(next);
+    window.location.hash = next === "overview" ? "" : `/${next}`;
+    if (next === "overview" && window.location.hash === "")
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
     window.scrollTo({ top: 0, behavior: "smooth" });
+    document
+      .getElementById("main-content")
+      ?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // "Try suggested parallel plan" from rehearsal: Maya starts the boots alone
@@ -59,6 +82,8 @@ function App() {
     goTo("sequence");
   };
 
+  if (hash === "hello") return <HelloWorld />;
+
   return (
     <>
       <div className="preview-viewport">
@@ -67,12 +92,13 @@ function App() {
             Skip to content
           </a>
           <TopBar onTasks={() => goTo("tasks")} />
-          <div className="desktop-rail">
+          <nav className="desktop-rail" aria-label="Sidebar navigation">
             <p>Tonight</p>
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
                 className={screen === item.id ? "active" : ""}
+                aria-current={screen === item.id ? "page" : undefined}
                 onClick={() => goTo(item.id)}
               >
                 <Icon name={item.icon} size={18} />
@@ -81,12 +107,35 @@ function App() {
             ))}
             <button
               className={screen === "tasks" ? "active" : ""}
+              aria-current={screen === "tasks" ? "page" : undefined}
               onClick={() => goTo("tasks")}
             >
               <Icon name="user" size={18} />
               My tasks
             </button>
-          </div>
+            <div className="rail-footer">
+              <button
+                className={screen === "styles" ? "active" : ""}
+                aria-current={screen === "styles" ? "page" : undefined}
+                onClick={() => goTo("styles")}
+              >
+                <Icon name="spark" size={18} />
+                Style guide
+              </button>
+              <span
+                className={`sync-status ${status}`}
+                role="status"
+                title="Plan changes sync live between devices"
+              >
+                <i aria-hidden="true" />
+                {status === "live"
+                  ? "Live sync on"
+                  : status === "connecting"
+                    ? "Connecting…"
+                    : "Saved on this device"}
+              </span>
+            </div>
+          </nav>
           <div id="main-content" aria-label={screenLabel}>
             {screen === "overview" && (
               <OverviewScreen goTo={goTo} sched={sched} />
@@ -118,6 +167,7 @@ function App() {
                 onReset={reset}
               />
             )}
+            {screen === "styles" && <StyleGuide />}
           </div>
           <BottomNav screen={screen} setScreen={goTo} />
         </div>

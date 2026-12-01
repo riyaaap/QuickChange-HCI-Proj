@@ -1,0 +1,82 @@
+/* Style guide (#/styles) and Hello World (#/hello) pages */
+.guide-page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  background: #f8f8f4;
+  min-height: 100vh;
+  color: #182421;
+}
+.guide-page h1 {
+  margin-bottom: 8px;
+}
+.guide-page h2,
+.style-guide h2 {
+  margin: 36px 0 12px;
+  font-size: 20px;
+}
+.guide-page a,
+.style-guide a {
+  color: #225f53;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.guide-swatches,
+.guide-icons {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.guide-swatches li {
+  border: 1px solid #0002;
+  border-radius: 10px;
+  padding: 28px 12px 12px;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.guide-swatches code,
+.guide-icons span {
+  font-family: "DM Mono", monospace;
+  font-size: 13px;
+}
+.guide-type p {
+  font-size: 20px;
+  padding: 4px 0;
+}
+.guide-type small {
+  font-weight: 400;
+  opacity: 0.7;
+}
+.guide-icons li {
+  border: 1px solid #dfe3de;
+  border-radius: 10px;
+  background: #fff;
+  padding: 16px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: #225f53;
+}
+
+.style-guide h2 {
+  margin: 26px 0 10px;
+  font-size: 14px;
+}
+.style-guide .guide-swatches li,
+.style-guide .guide-type p,
+.style-guide .guide-icons span,
+.style-guide .guide-swatches code {
+  font-size: 9px;
+}
+.style-guide .guide-type p {
+  font-size: 11px;
+}
+.style-guide .guide-type h3 {
+  font-size: 11px;
+}
+.style-guide .guide-swatches,
+.style-guide .guide-icons {
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+}
