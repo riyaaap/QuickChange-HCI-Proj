@@ -1,3 +1,5 @@
+assignment instructions: https://docs.google.com/document/d/1cfrxgHMlFfXeXybADRh1FuGOCThVNYmx-hNoeDMWHwo/edit?tab=t.0 
+
 # QuickChange
 
 Coordinate theater costume quick changes with shared task timelines, crew assignments,
