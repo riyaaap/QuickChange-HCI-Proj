@@ -5,7 +5,6 @@ import { BottomNav, TopBar } from "./components/Shell";
 import { NAV_ITEMS } from "./data";
 import { usePlan } from "./lib/planStore";
 import { schedule } from "./lib/schedule";
-import { usePersistentState } from "./lib/usePersistentState";
 import { MapScreen } from "./screens/MapScreen";
 import { MyTasksScreen } from "./screens/MyTasksScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
@@ -38,14 +37,10 @@ function App() {
     () => schedule(plan.tasks, plan.dressStation),
     [plan.tasks, plan.dressStation],
   );
-  const [rehearsalNote, setRehearsalNote] = usePersistentState(
-    "rehearsalNote",
-    "Boot heel caught on trouser hem. Try boots off while Alex prepares dress.",
-  );
-  const [review, setReview] = usePersistentState<RehearsalEntry[]>(
-    "rehearsalReview",
-    [],
-  );
+  const setRehearsalNote = (note: string) =>
+    update(() => ({ rehearsalNote: note }), false);
+  const setReview = (review: RehearsalEntry[]) =>
+    update(() => ({ rehearsalReview: review }), true);
 
   const screenLabel = useMemo(
     () =>
@@ -160,9 +155,9 @@ function App() {
             {screen === "rehearsal" && (
               <RehearsalScreen
                 onRevise={applySuggestedPlan}
-                note={rehearsalNote}
+                note={plan.rehearsalNote}
                 setNote={setRehearsalNote}
-                review={review}
+                review={plan.rehearsalReview}
                 setReview={setReview}
               />
             )}

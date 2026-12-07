@@ -12,6 +12,11 @@ import {
   INITIAL_TASKS,
   type Task,
 } from "../data";
+import type { RehearsalEntry } from "../screens/RehearsalScreen";
+
+export const DEFAULT_REHEARSAL_NOTE =
+  "Boot heel caught on trouser hem. Try boots off while Alex prepares dress.";
+
 export type Plan = {
   tasks: Task[];
   dressStation: string;
@@ -19,6 +24,8 @@ export type Plan = {
   version: number;
   rev: number; // last-change timestamp, newest wins
   by: string; // client that made the last change
+  rehearsalNote: string;
+  rehearsalReview: RehearsalEntry[];
 };
 
 const STORAGE_KEY = "quickchange:plan:v2";
@@ -33,6 +40,8 @@ export const DEFAULT_PLAN: Plan = {
   version: DEFAULT_VERSION,
   rev: 0,
   by: "",
+  rehearsalNote: DEFAULT_REHEARSAL_NOTE,
+  rehearsalReview: [],
 };
 
 function isPlan(p: unknown): p is Plan {
@@ -45,7 +54,12 @@ function isPlan(p: unknown): p is Plan {
 }
 
 function normalize(p: Plan): Plan {
-  return { ...DEFAULT_PLAN, ...p };
+  return {
+    ...DEFAULT_PLAN,
+    ...p,
+    rehearsalNote: p.rehearsalNote ?? DEFAULT_REHEARSAL_NOTE,
+    rehearsalReview: Array.isArray(p.rehearsalReview) ? p.rehearsalReview : [],
+  };
 }
 
 function loadLocal(): Plan {
