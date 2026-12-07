@@ -24,9 +24,10 @@ That builds the site and starts the backend plus the frontend on port 4173
 1. Open that Network URL in Chrome on the laptop.
 2. Open the **same** URL in Chrome on an iPad or a second laptop.
 3. Both devices should show “2 devices live” in the left sidebar.
-4. Change a task assignment or timing on Sequence, or move the red dress on
-   Map, or edit the preparation note. The other device updates in about a
-   second, without refreshing.
+4. Change a task assignment or timing on Sequence, move the red dress or
+   customize the stage and add map locations/props on Map, or edit the
+   preparation note. The other device updates in about a second, without
+   refreshing.
 5. “Reset saved plan to the starting version” (My tasks) resets every device.
 
 Handy pages: `#/hello` (Hello World), `#/styles` (style guide).
