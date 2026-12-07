@@ -30,6 +30,9 @@
   position: relative;
   overflow: hidden;
 }
+.map-board.placing-item {
+  cursor: crosshair;
+}
 .map-grid {
   background-image:
     linear-gradient(#dfe3df 1px, #0000 1px),
@@ -241,7 +244,8 @@
   stroke-width: 9px;
   stroke-linecap: round;
 }
-.stage-shape rect {
+.stage-shape rect,
+.stage-shape ellipse {
   fill: #d4d8d3;
   stroke: #6f7773;
   stroke-width: 2px;
@@ -271,6 +275,40 @@
   fill: var(--ink);
   font-size: 7px;
   font-weight: 500;
+}
+.custom-map-item {
+  cursor: grab;
+  touch-action: none;
+}
+.custom-map-item:active {
+  cursor: grabbing;
+}
+.custom-map-item rect {
+  fill: #fff;
+  stroke: #73827b;
+  stroke-width: 1.5px;
+  filter: drop-shadow(0 2px 4px #17232024);
+}
+.custom-map-location rect {
+  fill: #e8f1ed;
+  stroke: #63877a;
+}
+.custom-map-object rect {
+  fill: #f7eedc;
+  stroke: #a27b2f;
+}
+.custom-map-item text {
+  fill: var(--ink);
+  text-anchor: middle;
+  font: 500 7px "DM Mono", monospace;
+  pointer-events: none;
+}
+.custom-map-item:focus-visible {
+  outline: none;
+}
+.custom-map-item:focus-visible rect {
+  stroke: #d3a444;
+  stroke-width: 3px;
 }
 .node-dress rect {
   stroke: #b48682;
@@ -350,6 +388,111 @@
   border-radius: 9px;
   padding: 11px;
   font-size: 10px;
+}
+.map-editor {
+  border: 1px solid var(--line);
+  background: #f8f9f6;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  padding: 13px;
+}
+.map-editor > .eyebrow {
+  margin: 0 0 5px;
+}
+.map-editor h3 {
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+.map-editor .form-field {
+  margin-bottom: 9px;
+}
+.map-editor .stage-size-field input {
+  width: 100%;
+  margin: 4px 0 0;
+  accent-color: var(--green);
+}
+.stage-save {
+  width: 100%;
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 9px;
+}
+.map-item-editor {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 13px;
+}
+.map-item-editor h3 {
+  margin-bottom: 4px;
+}
+.map-item-editor > p {
+  color: var(--muted);
+  margin: 0 0 11px;
+  font-size: 9px;
+}
+.map-item-editor .primary-button {
+  width: 100%;
+  min-height: 38px;
+}
+.map-item-editor .primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.placement-hint {
+  color: var(--green);
+  background: var(--mint);
+  border-radius: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 9px;
+  font-size: 9px;
+  display: flex;
+}
+.placement-hint button,
+.delete-map-item {
+  color: var(--green);
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  font-size: 8px;
+  font-weight: 700;
+}
+.custom-map-list {
+  border-top: 1px solid var(--line);
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.custom-map-list li {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  display: flex;
+}
+.custom-map-list li + li {
+  border-top: 1px solid #e8ebe7;
+}
+.custom-map-list li > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.custom-map-list b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 9px;
+}
+.custom-map-list small {
+  color: var(--muted);
+  margin-top: 2px;
+  font-size: 8px;
+}
+.delete-map-item {
+  color: var(--rose);
+  flex: none;
 }
 .move-preview {
   color: var(--green);
