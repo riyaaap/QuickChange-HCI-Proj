@@ -1,7 +1,9 @@
 // Shared plan state.
 //  - Saved to localStorage so edits survive a reload in the same browser.
-//  - Synced live between tabs (storage event) and between devices through the
-//    plan backend (/api/plan, server/planSync.ts) using Server-Sent Events.
+//  - Synced live between tabs (storage event) and between devices through
+//    the plan backend (/api/plan) using Server-Sent Events.
+//  - VITE_API_URL, if set, points the client at a hosted backend; otherwise
+//    requests go to the same origin (dev, preview, or `npm start`).
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DEFAULT_DRESS_STATION,
@@ -10,7 +12,6 @@ import {
   INITIAL_TASKS,
   type Task,
 } from "../data";
-
 export type Plan = {
   tasks: Task[];
   dressStation: string;
@@ -21,7 +22,8 @@ export type Plan = {
 };
 
 const STORAGE_KEY = "quickchange:plan:v2";
-const API = "/api/plan";
+const API_BASE = String(import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+export const API_URL = `${API_BASE}/api/plan`;
 export const CLIENT_ID = Math.random().toString(36).slice(2, 10);
 
 export const DEFAULT_PLAN: Plan = {
@@ -42,11 +44,15 @@ function isPlan(p: unknown): p is Plan {
   );
 }
 
+function normalize(p: Plan): Plan {
+  return { ...DEFAULT_PLAN, ...p };
+}
+
 function loadLocal(): Plan {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const p = raw ? JSON.parse(raw) : null;
-    return isPlan(p) ? { ...DEFAULT_PLAN, ...p } : DEFAULT_PLAN;
+    return isPlan(p) ? normalize(p) : DEFAULT_PLAN;
   } catch {
     return DEFAULT_PLAN;
   }
@@ -62,31 +68,59 @@ function saveLocal(p: Plan) {
 
 export type SyncStatus = "connecting" | "live" | "offline";
 
+type ChangeFn = (p: Plan) => Partial<Plan>;
+
 export function usePlan() {
   const [plan, setPlanState] = useState<Plan>(loadLocal);
   const [status, setStatus] = useState<SyncStatus>("connecting");
+  const [devices, setDevices] = useState(0);
   const planRef = useRef(plan);
   planRef.current = plan;
+  const pendingRef = useRef<{ change: ChangeFn; bump: boolean } | null>(null);
 
   const accept = useCallback((incoming: unknown) => {
     if (!isPlan(incoming)) return;
     if (incoming.rev <= planRef.current.rev) return;
-    planRef.current = incoming;
-    saveLocal(incoming);
-    setPlanState(incoming);
+    const next = normalize(incoming);
+    planRef.current = next;
+    saveLocal(next);
+    setPlanState(next);
   }, []);
 
-  const push = useCallback((p: Plan) => {
-    fetch(API, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(p),
-    }).catch(() => setStatus("offline"));
-  }, []);
+  const push = useCallback(
+    async (p: Plan) => {
+      try {
+        const res = await fetch(API_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(p),
+        });
+        if (res.status === 409) {
+          // Someone else saved first. Take their plan, then replay our edit
+          // on top with a newer revision so it is not dropped silently.
+          const body = await res.json().catch(() => null);
+          if (isPlan(body?.plan)) accept(body.plan);
+          const pending = pendingRef.current;
+          pendingRef.current = null;
+          if (pending && body?.plan?.by !== CLIENT_ID) {
+            // replay happens in the caller via the returned flag
+            return { replay: pending };
+          }
+          return { replay: null };
+        }
+        if (!res.ok) throw new Error(String(res.status));
+        return { replay: null };
+      } catch {
+        setStatus("offline");
+        return { replay: null };
+      }
+    },
+    [accept],
+  );
 
   /** Apply a change. `bump` creates a new plan version. */
   const update = useCallback(
-    (change: (p: Plan) => Partial<Plan>, bump = true) => {
+    (change: ChangeFn, bump = true) => {
       const prev = planRef.current;
       const changed = change(prev);
       const next: Plan = {
@@ -99,13 +133,32 @@ export function usePlan() {
       planRef.current = next;
       saveLocal(next);
       setPlanState(next);
-      push(next);
+      pendingRef.current = { change, bump };
+      void push(next).then((result) => {
+        if (result?.replay) {
+          // Recurse once onto the server's newer plan.
+          const { change: replay, bump: replayBump } = result.replay;
+          pendingRef.current = null;
+          const base = planRef.current;
+          const again: Plan = {
+            ...base,
+            ...replay(base),
+            version: base.version + (replayBump ? 1 : 0),
+            rev: Math.max(Date.now(), base.rev + 1),
+            by: CLIENT_ID,
+          };
+          planRef.current = again;
+          saveLocal(again);
+          setPlanState(again);
+          void push(again);
+        }
+      });
     },
     [push],
   );
 
   const reset = useCallback(() => {
-    update(() => ({ ...DEFAULT_PLAN }), false);
+    update(() => ({ ...DEFAULT_PLAN, rev: 0, by: "" }), false);
   }, [update]);
 
   // Other tabs in this browser.
@@ -128,24 +181,61 @@ export function usePlan() {
       setStatus("offline");
       return;
     }
-    const es = new EventSource(`${API}/events`);
-    es.addEventListener("plan", (e) => {
+    let es: EventSource | null = null;
+    let closed = false;
+    let delay = 2000;
+    let timer: number | undefined;
+
+    const onPlan = (e: MessageEvent) => {
       setStatus("live");
+      delay = 2000;
       try {
-        const server = JSON.parse((e as MessageEvent).data);
-        if (!isPlan(server) || server.rev < planRef.current.rev) {
+        const server = JSON.parse(e.data);
+        if (!isPlan(server)) return;
+        if (server.rev < planRef.current.rev) {
           // Server is behind this browser (e.g. edits made offline): share ours.
-          if (planRef.current.rev > 0) push(planRef.current);
+          if (planRef.current.rev > 0) void push(planRef.current);
           return;
         }
         accept(server);
       } catch {
         /* ignore */
       }
-    });
-    es.onerror = () => setStatus("offline");
-    return () => es.close();
+    };
+    const onPresence = (e: MessageEvent) => {
+      try {
+        const data = JSON.parse(e.data);
+        if (typeof data.devices === "number") setDevices(data.devices);
+      } catch {
+        /* ignore */
+      }
+      setStatus("live");
+    };
+
+    const open = () => {
+      if (closed) return;
+      es = new EventSource(`${API_URL}/events`);
+      es.addEventListener("plan", onPlan);
+      es.addEventListener("presence", onPresence);
+      es.onerror = () => {
+        setStatus("offline");
+        // EventSource retries on its own while CONNECTING; if it gives up,
+        // open a fresh stream with a little backoff.
+        if (closed || !es || es.readyState !== EventSource.CLOSED) return;
+        es.close();
+        es = null;
+        timer = window.setTimeout(open, delay);
+        delay = Math.min(delay * 2, 15000);
+      };
+    };
+
+    open();
+    return () => {
+      closed = true;
+      window.clearTimeout(timer);
+      es?.close();
+    };
   }, [accept, push]);
 
-  return { plan, update, reset, status };
+  return { plan, update, reset, status, devices };
 }

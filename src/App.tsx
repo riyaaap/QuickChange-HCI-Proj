@@ -33,7 +33,7 @@ function useHashScreen() {
 function App() {
   const hash = useHashScreen();
   const screen = SCREENS.includes(hash) ? hash : "overview";
-  const { plan, update, reset, status } = usePlan();
+  const { plan, update, reset, status, devices } = usePlan();
   const sched = useMemo(
     () => schedule(plan.tasks, plan.dressStation),
     [plan.tasks, plan.dressStation],
@@ -125,11 +125,17 @@ function App() {
               <span
                 className={`sync-status ${status}`}
                 role="status"
-                title="Plan changes sync live between devices"
+                title={
+                  status === "live" && devices > 0
+                    ? `${devices} device${devices === 1 ? "" : "s"} connected`
+                    : "Plan changes sync live between devices"
+                }
               >
                 <i aria-hidden="true" />
                 {status === "live"
-                  ? "Live sync on"
+                  ? devices > 0
+                    ? `${devices} device${devices === 1 ? "" : "s"} live`
+                    : "Live sync on"
                   : status === "connecting"
                     ? "Connecting…"
                     : "Saved on this device"}
