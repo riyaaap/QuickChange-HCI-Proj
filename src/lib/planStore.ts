@@ -17,9 +17,25 @@ import type { RehearsalEntry } from "../screens/RehearsalScreen";
 export const DEFAULT_REHEARSAL_NOTE =
   "Boot heel caught on trouser hem. Try boots off while Alex prepares dress.";
 
+export type StageSettings = {
+  width: number;
+  height: number;
+  shape: "rectangle" | "rounded" | "oval";
+};
+
+export type MapItem = {
+  id: string;
+  name: string;
+  kind: "location" | "object";
+  x: number;
+  y: number;
+};
+
 export type Plan = {
   tasks: Task[];
   dressStation: string;
+  stage: StageSettings;
+  mapItems: MapItem[];
   prepNote: string;
   version: number;
   rev: number; // last-change timestamp, newest wins
@@ -36,6 +52,8 @@ export const CLIENT_ID = Math.random().toString(36).slice(2, 10);
 export const DEFAULT_PLAN: Plan = {
   tasks: INITIAL_TASKS,
   dressStation: DEFAULT_DRESS_STATION,
+  stage: { width: 211, height: 129, shape: "rectangle" },
+  mapItems: [],
   prepNote: DEFAULT_PREP_NOTE,
   version: DEFAULT_VERSION,
   rev: 0,
@@ -54,9 +72,36 @@ function isPlan(p: unknown): p is Plan {
 }
 
 function normalize(p: Plan): Plan {
+  const stage = p.stage;
+  const validShape =
+    stage?.shape === "rectangle" ||
+    stage?.shape === "rounded" ||
+    stage?.shape === "oval";
   return {
     ...DEFAULT_PLAN,
     ...p,
+    stage: {
+      width:
+        typeof stage?.width === "number"
+          ? Math.min(255, Math.max(150, stage.width))
+          : DEFAULT_PLAN.stage.width,
+      height:
+        typeof stage?.height === "number"
+          ? Math.min(175, Math.max(85, stage.height))
+          : DEFAULT_PLAN.stage.height,
+      shape: validShape ? stage.shape : DEFAULT_PLAN.stage.shape,
+    },
+    mapItems: Array.isArray(p.mapItems)
+      ? p.mapItems.filter(
+          (item): item is MapItem =>
+            !!item &&
+            typeof item.id === "string" &&
+            typeof item.name === "string" &&
+            (item.kind === "location" || item.kind === "object") &&
+            typeof item.x === "number" &&
+            typeof item.y === "number",
+        )
+      : [],
     rehearsalNote: p.rehearsalNote ?? DEFAULT_REHEARSAL_NOTE,
     rehearsalReview: Array.isArray(p.rehearsalReview) ? p.rehearsalReview : [],
   };

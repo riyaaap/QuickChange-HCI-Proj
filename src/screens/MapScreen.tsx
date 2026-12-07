@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent, MouseEvent, PointerEvent } from "react";
 import { Icon } from "../components/Icon";
 import { PageIntro } from "../components/Shell";
 import {
@@ -10,7 +11,7 @@ import {
   routeThrough,
   type Route,
 } from "../lib/backstage";
-import type { Plan } from "../lib/planStore";
+import type { MapItem, Plan, StageSettings } from "../lib/planStore";
 import {
   ENTRANCE_NODE,
   EXIT_NODE,
@@ -35,6 +36,27 @@ const END: Record<Person, string | null> = {
 };
 
 type Stop = { node: string; label: string };
+type PendingMapItem = Pick<MapItem, "name" | "kind">;
+
+const itemWidth = (name: string) => Math.min(100, Math.max(38, name.length * 4.4 + 16));
+
+function mapPoint(svg: SVGSVGElement, event: PointerEvent | MouseEvent) {
+  const matrix = svg.getScreenCTM();
+  if (!matrix) return null;
+  const point = svg.createSVGPoint();
+  point.x = event.clientX;
+  point.y = event.clientY;
+  return point.matrixTransform(matrix.inverse());
+}
+
+function boundedItem(item: MapItem): MapItem {
+  const halfWidth = itemWidth(item.name) / 2;
+  return {
+    ...item,
+    x: Math.max(halfWidth + 3, Math.min(337 - halfWidth, item.x)),
+    y: Math.max(12, Math.min(318, item.y)),
+  };
+}
 
 /** Stops in task order: start, the dress station if they work there, end. */
 function stopsFor(person: Person, sched: Schedule, station: string): Stop[] {
@@ -80,6 +102,22 @@ export function MapScreen({
   const [panelOpen, setPanelOpen] = useState(false);
   const [target, setTarget] = useState(plan.dressStation);
   const [note, setNote] = useState(plan.prepNote);
+  const [stageDraft, setStageDraft] = useState<StageSettings>(plan.stage);
+  const [newItemName, setNewItemName] = useState("");
+  const [newItemKind, setNewItemKind] = useState<MapItem["kind"]>("location");
+  const [pendingItem, setPendingItem] = useState<PendingMapItem | null>(null);
+  const [mapItems, setMapItems] = useState(plan.mapItems);
+  const mapItemsRef = useRef(mapItems);
+  const mapSvgRef = useRef<SVGSVGElement>(null);
+  const dragRef = useRef<{ id: string; pointerId: number } | null>(null);
+
+  useEffect(() => {
+    setStageDraft(plan.stage);
+  }, [plan.stage]);
+  useEffect(() => {
+    setMapItems(plan.mapItems);
+    mapItemsRef.current = plan.mapItems;
+  }, [plan.mapItems]);
 
   const station = plan.dressStation;
   const previewing = panelOpen && target !== station;
@@ -120,6 +158,66 @@ export function MapScreen({
     if (note.trim() === plan.prepNote) return;
     update(() => ({ prepNote: note.trim() }));
   };
+  const stageChanged =
+    stageDraft.width !== plan.stage.width ||
+    stageDraft.height !== plan.stage.height ||
+    stageDraft.shape !== plan.stage.shape;
+  const saveStage = () => {
+    if (stageChanged) update(() => ({ stage: stageDraft }));
+  };
+  const startPlacement = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = newItemName.trim();
+    if (!name) return;
+    setPendingItem({ name, kind: newItemKind });
+    setNewItemName("");
+  };
+  const placePendingItem = (event: MouseEvent<SVGSVGElement>) => {
+    if (!pendingItem || (event.target as Element).closest("[data-map-item]"))
+      return;
+    const svg = mapSvgRef.current;
+    const point = svg && mapPoint(svg, event);
+    if (!point) return;
+    const item = boundedItem({
+      ...pendingItem,
+      id: `map-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      x: point.x,
+      y: point.y,
+    });
+    mapItemsRef.current = [...mapItemsRef.current, item];
+    setMapItems(mapItemsRef.current);
+    update((p) => ({ mapItems: [...p.mapItems, item] }));
+    setPendingItem(null);
+  };
+  const moveItem = (id: string, x: number, y: number) => {
+    mapItemsRef.current = mapItemsRef.current.map((item) =>
+      item.id === id ? boundedItem({ ...item, x, y }) : item,
+    );
+    setMapItems(mapItemsRef.current);
+  };
+  const finishDragging = (event: PointerEvent<SVGSVGElement>) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    update(() => ({ mapItems: mapItemsRef.current }));
+  };
+  const removeMapItem = (id: string) => {
+    mapItemsRef.current = mapItemsRef.current.filter((item) => item.id !== id);
+    setMapItems(mapItemsRef.current);
+    update((p) => ({ mapItems: p.mapItems.filter((item) => item.id !== id) }));
+  };
+  const nudgeMapItem = (item: MapItem, key: string) => {
+    const distance = 5;
+    const offset =
+      key === "ArrowLeft"
+        ? [-distance, 0]
+        : key === "ArrowRight"
+          ? [distance, 0]
+          : key === "ArrowUp"
+            ? [0, -distance]
+            : [0, distance];
+    moveItem(item.id, item.x + offset[0], item.y + offset[1]);
+    update(() => ({ mapItems: mapItemsRef.current }));
+  };
 
   const travelDelta =
     savedRoute && route ? savedRoute.seconds - route.seconds : 0;
@@ -148,13 +246,22 @@ export function MapScreen({
               </button>
             ))}
           </div>
-          <section className="map-board">
+          <section className={`map-board ${pendingItem ? "placing-item" : ""}`}>
             <div className="map-grid" />
             <svg
+              ref={mapSvgRef}
               className="map-drawing"
               viewBox="0 0 340 330"
               role="img"
-              aria-label={`Backstage map. ${NAME[person]}’s route: ${stops.map((s, i) => `${i + 1}. ${label(s.node)}`).join(", ")}. Red dress at ${label(shownStation)}.`}
+              aria-label={`Backstage map. ${NAME[person]}’s route: ${stops.map((s, i) => `${i + 1}. ${label(s.node)}`).join(", ")}. Red dress at ${label(shownStation)}. ${mapItems.length} custom map items.`}
+              onClick={placePendingItem}
+              onPointerMove={(event) => {
+                if (dragRef.current?.pointerId !== event.pointerId) return;
+                const point = mapPoint(event.currentTarget, event);
+                if (point) moveItem(dragRef.current.id, point.x, point.y);
+              }}
+              onPointerUp={finishDragging}
+              onPointerCancel={finishDragging}
             >
               <defs>
                 {(
@@ -196,7 +303,22 @@ export function MapScreen({
               </g>
               {/* Stage */}
               <g className="stage-shape">
-                <rect x="71" y="82" width="211" height="129" />
+                {stageDraft.shape === "oval" ? (
+                  <ellipse
+                    cx="176.5"
+                    cy="146.5"
+                    rx={stageDraft.width / 2}
+                    ry={stageDraft.height / 2}
+                  />
+                ) : (
+                  <rect
+                    x={176.5 - stageDraft.width / 2}
+                    y={146.5 - stageDraft.height / 2}
+                    width={stageDraft.width}
+                    height={stageDraft.height}
+                    rx={stageDraft.shape === "rounded" ? 22 : 0}
+                  />
+                )}
                 <text x="176.5" y="146" className="stage-title">
                   MAIN STAGE
                 </text>
@@ -232,6 +354,39 @@ export function MapScreen({
                   >
                     <rect x={-w / 2} y={-9} width={w} height={18} rx={6} />
                     <text y={3}>{n.label}</text>
+                  </g>
+                );
+              })}
+              {mapItems.map((item) => {
+                const width = itemWidth(item.name);
+                return (
+                  <g
+                    key={item.id}
+                    data-map-item
+                    className={`custom-map-item custom-map-${item.kind}`}
+                    transform={`translate(${item.x} ${item.y})`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${item.name}, custom ${item.kind}. Drag to move; use arrow keys to nudge.`}
+                    onPointerDown={(event: PointerEvent<SVGGElement>) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      dragRef.current = {
+                        id: item.id,
+                        pointerId: event.pointerId,
+                      };
+                      mapSvgRef.current?.setPointerCapture(event.pointerId);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key.startsWith("Arrow")) {
+                        event.preventDefault();
+                        nudgeMapItem(item, event.key);
+                      }
+                    }}
+                  >
+                    <title>{`${item.name} · ${item.kind}. Drag to move.`}</title>
+                    <rect x={-width / 2} y="-10" width={width} height="20" rx="6" />
+                    <text y="3">{item.name}</text>
                   </g>
                 );
               })}
@@ -302,6 +457,121 @@ export function MapScreen({
           </div>
         </div>
         <div className="map-details">
+          <section className="map-editor" aria-label="Customize backstage map">
+            <p className="eyebrow">Customize map</p>
+            <h3>Stage size & shape</h3>
+            <label className="form-field stage-size-field">
+              <span>Width · {stageDraft.width} units</span>
+              <input
+                type="range"
+                min="150"
+                max="255"
+                value={stageDraft.width}
+                onChange={(e) =>
+                  setStageDraft({ ...stageDraft, width: Number(e.target.value) })
+                }
+              />
+            </label>
+            <label className="form-field stage-size-field">
+              <span>Depth · {stageDraft.height} units</span>
+              <input
+                type="range"
+                min="85"
+                max="175"
+                value={stageDraft.height}
+                onChange={(e) =>
+                  setStageDraft({ ...stageDraft, height: Number(e.target.value) })
+                }
+              />
+            </label>
+            <label className="form-field">
+              <span>Stage shape</span>
+              <select
+                value={stageDraft.shape}
+                onChange={(e) =>
+                  setStageDraft({
+                    ...stageDraft,
+                    shape: e.target.value as StageSettings["shape"],
+                  })
+                }
+              >
+                <option value="rectangle">Rectangle</option>
+                <option value="rounded">Rounded rectangle</option>
+                <option value="oval">Oval</option>
+              </select>
+            </label>
+            <button
+              className="save-button stage-save"
+              onClick={saveStage}
+              disabled={!stageChanged}
+            >
+              Save stage
+            </button>
+            <div className="map-item-editor">
+              <h3>Add a location or object</h3>
+              <p>Choose a spot on the map to place it.</p>
+              <form onSubmit={startPlacement}>
+                <label className="form-field">
+                  <span>Name</span>
+                  <input
+                    value={newItemName}
+                    onChange={(e) => setNewItemName(e.target.value)}
+                    maxLength={20}
+                    placeholder="e.g. Prop table"
+                    list="map-item-suggestions"
+                  />
+                  <datalist id="map-item-suggestions">
+                    <option value="Costume rack" />
+                    <option value="Prop table" />
+                    <option value="Quick-change booth" />
+                    <option value="Bench" />
+                    <option value="Entrance" />
+                    <option value="Exit" />
+                  </datalist>
+                </label>
+                <label className="form-field">
+                  <span>Type</span>
+                  <select
+                    value={newItemKind}
+                    onChange={(e) =>
+                      setNewItemKind(e.target.value as MapItem["kind"])
+                    }
+                  >
+                    <option value="location">Location</option>
+                    <option value="object">Object / prop</option>
+                  </select>
+                </label>
+                <button className="primary-button" disabled={!newItemName.trim()}>
+                  {pendingItem ? "Choose another item" : "Place on map"}
+                </button>
+              </form>
+              {pendingItem && (
+                <div className="placement-hint" role="status">
+                  Click the map to place “{pendingItem.name}”.
+                  <button onClick={() => setPendingItem(null)}>Cancel</button>
+                </div>
+              )}
+              {mapItems.length > 0 && (
+                <ul className="custom-map-list" aria-label="Custom map items">
+                  {mapItems.map((item) => (
+                    <li key={item.id}>
+                      <span>
+                        <b>{item.name}</b>
+                        <small>{item.kind === "location" ? "Location" : "Object / prop"}</small>
+                      </span>
+                      <button
+                        className="delete-map-item"
+                        aria-label={`Remove ${item.name} from map`}
+                        onClick={() => removeMapItem(item.id)}
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
           <section className="piece-card">
             <div className="costume-icon large">
               <Icon name="shirt" size={24} />
