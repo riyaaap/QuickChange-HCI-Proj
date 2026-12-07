@@ -60,10 +60,6 @@ npm run dev      # http://localhost:5173  (live reload + the same plan API)
 Edits are saved in the browser (`localStorage`) and in `.data/plan.json` on
 the laptop running the server (that folder is git-ignored).
 
-To point a build at a separately hosted backend later, set `VITE_API_URL`
-(for example `https://quickchange.example.com`) when you run `npm run build`.
-The default is same-origin, which is what you want on demo day.
-
 Stack: Vite + React 19 + TypeScript + Tailwind CSS v4 (plus hand-written
 component CSS in `src/styles/`). The demo server in `server/` is plain Node
 (no extra packages): a JSON plan file, a small REST API, and live updates
